@@ -1,16 +1,50 @@
-# React + Vite
+# 🤖 3D Cinematic Robot Scene
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive 3D web experience built with React and Three.js.
 
-Currently, two official plugins are available:
+This project features a stylized robot in a cinematic environment with atmospheric effects inspired by a WALL·E-like aesthetic.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+* Interactive 3D robot model
+* Mouse-based rotation
+* Infinite animated grid
+* Dynamic particle system (infinite loop)
+* Bloom lighting and fog for cinematic depth
+* Smooth camera parallax
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🛠️ Tech Stack
+
+* React (Vite)
+* @react-three/fiber
+* @react-three/drei
+* Three.js
+* Postprocessing (Bloom)
+
+---
+
+## 🚀 Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+---
+
+## 📌 Future Improvements
+
+* Camera drift (cinematic motion)
+* UI overlays
+* Scroll-based animations
+* Environment textures
+
+---
+
+## 👨‍💻 Author
+
+Evdui

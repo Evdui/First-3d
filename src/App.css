@@ -1,0 +1,144 @@
+/* layout */
+.container {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* canvas background */
+.canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+/* UI */
+.content {
+  position: relative;
+  z-index: 10;
+  color: white;
+  text-align: center;
+  margin-top: 200px;
+  font-family: sans-serif;
+}
+
+/* background */
+body {
+  margin: 0;
+  background: #0b0f1a;
+  background: radial-gradient(circle at center, #0b0f1a, #000000);
+}
+
+/* glow heading */
+h1 {
+  font-size: 4rem;
+  color: #b6ff00;
+  text-shadow: 0 0 20px #b6ff00;
+}
+
+/* NAV */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  z-index: 20;
+  backdrop-filter: blur(6px);
+  background: rgba(5, 7, 15, 0.4);
+  border-bottom: 1px solid rgba(157, 255, 0, 0.1);
+}
+
+.logo {
+  color: #9dff00;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.links {
+  display: flex;
+  gap: 32px;
+}
+
+.links a {
+  color: #aaa;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.links a:hover {
+  color: #9dff00;
+}
+
+.cta {
+  background: #9dff00;
+  color: black;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* HERO */
+.hero-ui {
+  position: relative;
+  z-index: 10;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none; /* let mouse pass to canvas */
+}
+
+.title {
+  font-size: 5rem;
+  color: #9dff00;
+  text-shadow: 0 0 25px #9dff00;
+  margin: 0;
+}
+
+.subtitle {
+  color: #aaa;
+  margin-top: 10px;
+}
+
+.actions {
+  margin-top: 30px;
+  display: flex;
+  gap: 16px;
+  pointer-events: auto; /* enable clicks */
+}
+
+/* BUTTONS */
+.primary {
+  background: #9dff00;
+  color: black;
+  padding: 10px 20px;
+  border-radius: 25px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary {
+  background: transparent;
+  color: #9dff00;
+  border: 1px solid #9dff00;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+.secondary:hover {
+  background: rgba(157, 255, 0, 0.1);
+}

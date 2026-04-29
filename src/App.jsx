@@ -10,16 +10,30 @@ function Robot() {
   const mouse = useRef({ x: 0, y: 0 });
 
   const { scene, animations } = useGLTF("/robot.glb");
+
+  const leftHand = useRef(null);
+  const rightHand = useRef(null);
+
+  // 🔍 log model (optional)
+  useEffect(() => {
+    scene.traverse((child) => {
+      console.log(child.name, child.type);
+    });
+
+    // ✅ assign hands once
+    leftHand.current = scene.getObjectByName("hANDS");
+    rightHand.current = scene.getObjectByName("hANDS002");
+  }, [scene]);
+
   const { actions } = useAnimations(animations, group);
 
-  // ▶️ play animation
   useEffect(() => {
     if (actions) {
       Object.values(actions).forEach((action) => action.play());
     }
   }, [actions]);
 
-  // 🎯 Track mouse manually
+  // 🎯 mouse tracking
   useEffect(() => {
     const handleMouseMove = (e) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -30,11 +44,22 @@ function Robot() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
-  useFrame(() => {
+  // 🎬 animation loop
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+
     if (group.current) {
-      // smooth follow
       group.current.rotation.y = mouse.current.x * 0.6;
       group.current.rotation.x = mouse.current.y * 0.3;
+    }
+
+    // 👋 hand animation
+    if (leftHand.current) {
+      leftHand.current.rotation.x = Math.sin(t) * 0.5;
+    }
+
+    if (rightHand.current) {
+      rightHand.current.rotation.x = -Math.sin(t) * 0.5;
     }
   });
 
@@ -44,7 +69,6 @@ function Robot() {
     </group>
   );
 }
-
 /* 🌐 Moving Grid */
 function MovingGrid() {
   const gridRef = useRef();

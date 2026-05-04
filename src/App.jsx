@@ -1,9 +1,8 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF, useAnimations, Grid } from "@react-three/drei";
 import { useRef, useEffect } from "react";
 import "./App.css";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
-import { useThree } from "@react-three/fiber";
 
 function Robot() {
   const group = useRef();
@@ -14,68 +13,143 @@ function Robot() {
   const leftHand = useRef(null);
   const rightHand = useRef(null);
 
-  // 🔍 log model (optional)
-  useEffect(() => {
-    scene.traverse((child) => {
-      console.log(child.name, child.type);
-    });
+  const extraHands = useRef([]);   // right ring
+  const extraHands2 = useRef([]);  // left ring
 
-    // ✅ assign hands once
-    leftHand.current = scene.getObjectByName("hANDS");
-    rightHand.current = scene.getObjectByName("hANDS002");
-  }, [scene]);
+  const eyes = useRef(null);
+  const eyesInitial = useRef(null);
 
   const { actions } = useAnimations(animations, group);
 
+  // 🔍 setup
+  useEffect(() => {
+    leftHand.current = scene.getObjectByName("Hand_origin");
+    rightHand.current = scene.getObjectByName("Hand_origin002");
+    eyes.current = scene.getObjectByName("Eyes");
+
+    if (eyes.current) {
+      eyesInitial.current = eyes.current.position.clone();
+    }
+
+    if (
+      leftHand.current &&
+      rightHand.current &&
+      extraHands.current.length === 0
+    ) {
+      const clones1 = [];
+      const clones2 = [];
+
+      const outerCount = 30; // 🔥 increase this
+      const innerCount = 6;  // keep same
+
+      for (let i = 0; i < outerCount; i++) {
+        const source = i % 2 === 0 ? leftHand.current : rightHand.current;
+
+        const clone = source.clone();
+        source.parent.add(clone);
+
+        clones1.push(clone);
+      }
+
+      for (let i = 0; i < innerCount; i++) {
+        const source = i % 2 === 0 ? leftHand.current : rightHand.current;
+
+        const clone = source.clone();
+        source.parent.add(clone);
+
+        clones2.push(clone);
+      }
+
+      extraHands.current = clones1;
+      extraHands2.current = clones2;
+    }
+  }, [scene]);
+
+  // ▶️ play animations
   useEffect(() => {
     if (actions) {
-      Object.values(actions).forEach((action) => action.play());
+      Object.values(actions).forEach((a) => a.play());
     }
   }, [actions]);
 
-  // 🎯 mouse tracking
+  // 🖱️ mouse tracking
   useEffect(() => {
-    const handleMouseMove = (e) => {
+    const move = (e) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", move);
+    return () => window.removeEventListener("mousemove", move);
   }, []);
 
   // 🎬 animation loop
   useFrame((state) => {
     const t = state.clock.elapsedTime;
 
+    // 🤖 robot motion
     if (group.current) {
-      group.current.rotation.y = mouse.current.x * 0.6;
-      group.current.rotation.x = mouse.current.y * 0.3;
+      group.current.rotation.y = mouse.current.x * 0.00001;
+      group.current.rotation.x = mouse.current.y * 0.0001;
+      group.current.position.y = Math.sin(t * 1.2) * 0.5;
     }
 
-    // 👋 hand animation
-    if (leftHand.current) {
-      leftHand.current.rotation.x = Math.sin(t) * 0.5;
-    }
+    // 🟣 RIGHT ring
+    extraHands.current.forEach((hand, i) => {
+      const angle = t + (i * Math.PI * 2) / extraHands.current.length;
 
-    if (rightHand.current) {
-      rightHand.current.rotation.x = -Math.sin(t) * 0.5;
+      const radius = 20;
+
+      const x = Math.cos(angle) * radius + 2.5;
+      const z = Math.sin(angle) * radius + 3;
+      const y = 0;
+
+      hand.scale.set(1, 1, 10);
+      hand.position.set(x-2.5, y-5, z-4);
+
+      hand.lookAt(group.current.position);
+    });
+
+    // 🔵 LEFT ring (opposite spin)
+    extraHands2.current.forEach((hand, i) => {
+      const angle = -t + (i * Math.PI * 2) / extraHands2.current.length;
+
+      const radius = 10;
+
+      const x = Math.cos(angle) * radius - 2.5;
+      const z = Math.sin(angle) * radius + 3;
+      const y = 1;
+
+      hand.scale.set(1, 1, 10);
+      hand.position.set(x +2, y, z);
+
+      hand.lookAt(group.current.position);
+    });
+
+    // 👀 eyes tracking
+    if (eyes.current && eyesInitial.current) {
+      const x = mouse.current.x * 0.08;
+
+      eyes.current.position.x =
+        eyesInitial.current.x + Math.max(-0.08, Math.min(0.08, x));
+
+      eyes.current.position.y = eyesInitial.current.y;
     }
   });
 
   return (
-    <group ref={group} scale={6} position={[0, -3, 0]}>
+    <group ref={group} scale={6} position={[0, 0, -50]}>
       <primitive object={scene} />
     </group>
   );
 }
+
 /* 🌐 Moving Grid */
 function MovingGrid() {
   const gridRef = useRef();
 
   useFrame((state) => {
     if (gridRef.current) {
-      // ✅ continuous movement (NO RESET)
       gridRef.current.position.z = -(state.clock.elapsedTime * 0.5);
     }
   });
@@ -84,20 +158,15 @@ function MovingGrid() {
     <Grid
       ref={gridRef}
       position={[0, -1.5, 0]}
-
-      args={[60, 60]} // 🔽 reduce size (not too huge)
-
+      args={[60, 60]}
       cellSize={0.5}
       cellThickness={0.3}
       cellColor="#6f8f5f"
-
       sectionSize={3}
       sectionThickness={0.6}
       sectionColor="#a8cfa0"
-
-      fadeDistance={30} // 🔽 fade earlier
+      fadeDistance={30}
       fadeStrength={1}
-
       infiniteGrid
     />
   );
@@ -107,7 +176,6 @@ function CameraController() {
   const { camera } = useThree();
   const mouse = useRef({ x: 0, y: 0 });
 
-  // track mouse
   useEffect(() => {
     const handleMouseMove = (e) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -119,10 +187,8 @@ function CameraController() {
   }, []);
 
   useFrame(() => {
-    // smooth parallax
     camera.position.x += (mouse.current.x * 1.5 - camera.position.x) * 0.05;
-    camera.position.y += (-mouse.current.y * 0.8 + 2.5 - camera.position.y) * 0.05;
-
+    camera.position.y += (-mouse.current.y * 0.8  - camera.position.y) * 0.05;
     camera.lookAt(0, 0, 0);
   });
 
@@ -131,8 +197,7 @@ function CameraController() {
 
 function Particles() {
   const points = useRef();
-
-  const count = 500; // 🔽 reduced (was too many)
+  const count = 500;
   const positions = new Float32Array(count * 3);
 
   for (let i = 0; i < count; i++) {
@@ -142,23 +207,19 @@ function Particles() {
   }
 
   useFrame(() => {
-  if (points.current) {
-    const positions = points.current.geometry.attributes.position.array;
+    if (points.current) {
+      const pos = points.current.geometry.attributes.position.array;
 
-    for (let i = 0; i < count; i++) {
-      // move each particle backward
-      positions[i * 3 + 2] -= 0.1;
-
-      // reset individually when too far
-      if (positions[i * 3 + 2] < -30) {
-        positions[i * 3 + 2] = 30;
+      for (let i = 0; i < count; i++) {
+        pos[i * 3 + 2] -= 0.1;
+        if (pos[i * 3 + 2] < -30) {
+          pos[i * 3 + 2] = 30;
+        }
       }
-    }
 
-    // tell Three.js to update
-    points.current.geometry.attributes.position.needsUpdate = true;
-  }
-});
+      points.current.geometry.attributes.position.needsUpdate = true;
+    }
+  });
 
   return (
     <points ref={points}>
@@ -167,16 +228,16 @@ function Particles() {
           attach="attributes-position"
           count={count}
           array={positions}
-          itemSize={3}
+          itemSize={4}
         />
       </bufferGeometry>
 
       <pointsMaterial
-        size={0.05} // slightly bigger
+        size={0.05}
         color="#8ecfff"
         sizeAttenuation
         transparent
-        opacity={0.7}
+        opacity={2.09}
       />
     </points>
   );
@@ -186,42 +247,24 @@ function Particles() {
 export default function App() {
   return (
     <div className="container">
-      
-      {/* 3D SCENE */}
-      <Canvas className="canvas" camera={{ position: [0, 2.5, 10] }}>
+      <Canvas className="canvas" camera={{ position: [0, 30, 10] }}>
         <MovingGrid />
 
-        <ambientLight intensity={0.6} />
-        <directionalLight 
-          position={[3, 5, 2]} 
-          intensity={0.8} 
-          color="#ffd27f" // warm light
-        />
-        <pointLight 
-          position={[0, 2, 2]} 
-          intensity={1.5} 
-          color="#8ecfff" // soft blue glow
-        />
+        <ambientLight intensity={1.6} />
+        <directionalLight position={[3, 5, 2]} intensity={1.8} color="#ffd27f" />
+        <pointLight position={[0, 2, 2]} intensity={1.5} color="#8ecfff" />
 
         <Robot />
+
         <EffectComposer>
-          <Bloom
-            intensity={0.2}       // brightness of glow
-            luminanceThreshold={0.1} // what glows
-            luminanceSmoothing={0.9}
-          />
+          <Bloom intensity={0.2} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
         </EffectComposer>
+
         <CameraController />
-
-        <fog attach="fog" args={["#0b0f1a", 6, 25]} />
-
         <Particles />
       </Canvas>
 
-      {/* UI */}
-      <div className="content">
-      </div>
-
+      <div className="content"></div>
     </div>
   );
 }
